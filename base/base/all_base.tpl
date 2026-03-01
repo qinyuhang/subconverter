@@ -312,7 +312,7 @@ enhanced-mode-by-rule = true
                 "geosite": [
                     "category-ads-all"
                 ],
-                "server": "dns_block",
+                "server": "block",
                 "disable_cache": true
             },
             {
@@ -334,12 +334,14 @@ enhanced-mode-by-rule = true
         ],
         "final": "dns_direct",
         "independent_cache": true,
+        "cache_capacity": 4096,
+        "default_domain_resolver": "dns_resolver",
         "fakeip": {
             "enabled": true,
-            {% if default(request.singbox.ipv6, "") == "1" %}
-            "inet6_range": "fc00::\/18",
-            {% endif %}
             "inet4_range": "198.18.0.0\/15"
+            {% if default(request.singbox.ipv6, "") == "1" %}
+            ,"inet6_range": "fc00::\/18"
+            {% endif %}
         }
     },
     "ntp": {
@@ -363,9 +365,13 @@ enhanced-mode-by-rule = true
         {
             "type": "tun",
             "tag": "tun-in",
-            "inet4_address": "172.19.0.1/30",
             {% if default(request.singbox.ipv6, "") == "1" %}
-            "inet6_address": "fdfe:dcba:9876::1/126",
+            "address": [
+                "172.19.0.1/30",
+                "fdfe:dcba:9876::1/126"
+            ],
+            {% else %}
+            "address": "172.19.0.1/30",
             {% endif %}
             "auto_route": true,
             "strict_route": true,
@@ -376,16 +382,25 @@ enhanced-mode-by-rule = true
     "outbounds": [],
     "route": {
         "rules": [],
-        "auto_detect_interface": true
+        "auto_detect_interface": true,
+        "default_domain_resolver": "dns_resolver"
     },
     "experimental": {
         "cache_file": {
             "enabled": true,
-            "store_fakeip": true
+            "store_fakeip": true,
+            "store_rdrc": true,
+            "rdrc_timeout": "7d"
         },
         "clash_api": {
             "external_controller": "{{ default(global.clash.external_controller, "127.0.0.1:9090") }}",
-            "external_ui": "dashboard"
+            "external_ui": "dashboard",
+            "default_mode": "Rule",
+            "access_control_allow_origin": [
+                "http://127.0.0.1",
+                "http://localhost"
+            ],
+            "access_control_allow_private_network": true
         }
     }
 }
